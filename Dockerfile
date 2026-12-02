@@ -7,8 +7,14 @@ RUN npm install -g pnpm
 COPY . .
 
 RUN pnpm install --frozen-lockfile
-# Only the app this image runs (see CMD); building beets-frontend-v3 too doubled the build time.
-RUN pnpm exec turbo build --filter frontend-v3
+
+# Build only frontend-v3 (and its deps). Building the whole monorepo runs two
+# Next.js builds in parallel and exhausts container memory (exit 137 / OOM).
+# Raise the V8 heap limit: a single Next build needs more than the ~2GB default.
+ENV NODE_OPTIONS=--max-old-space-size=6144
+# Skip the memory-heavy type-check/lint step during the image build (see next.config.ts).
+ENV DOCKER_BUILD=true
+RUN pnpm exec turbo build --filter=frontend-v3
 
 
 # ---------- RUNNER ----------
@@ -23,8 +29,13 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/pnpm-lock.yaml ./
 COPY --from=builder /app/pnpm-workspace.yaml ./
 
+# packages/* are workspace deps of frontend-v3 (@repo/lib, @repo/test); the
+# install below needs them present or it fails to resolve workspace:* links.
+COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps ./apps
 
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+
+EXPOSE 3000
 
 CMD ["pnpm", "--filter", "frontend-v3", "start"]
