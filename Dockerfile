@@ -6,6 +6,16 @@ RUN npm install -g pnpm
 
 COPY . .
 
+# Public build-time settings, inlined into the bundle by next build (values from
+# apps/frontend-v3/.env.template). .env files are kept out of the image by
+# .dockerignore; server-side keys come from the container's environment at run time.
+ARG NEXT_PUBLIC_APP_ENV=dev
+ARG NEXT_PUBLIC_BALANCER_API_URL=https://api-v3.balancer.fi/graphql
+ARG NEXT_PUBLIC_WALLET_CONNECT_ID=1b6b722470b504a53cf011e1e629a9eb
+ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV \
+    NEXT_PUBLIC_BALANCER_API_URL=$NEXT_PUBLIC_BALANCER_API_URL \
+    NEXT_PUBLIC_WALLET_CONNECT_ID=$NEXT_PUBLIC_WALLET_CONNECT_ID
+
 RUN pnpm install --frozen-lockfile
 
 # Build only frontend-v3 (and its deps). Building the whole monorepo runs two
@@ -24,6 +34,12 @@ WORKDIR /app
 RUN npm install -g pnpm
 
 ENV NODE_ENV=production
+ARG NEXT_PUBLIC_APP_ENV=dev
+ARG NEXT_PUBLIC_BALANCER_API_URL=https://api-v3.balancer.fi/graphql
+ARG NEXT_PUBLIC_WALLET_CONNECT_ID=1b6b722470b504a53cf011e1e629a9eb
+ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV \
+    NEXT_PUBLIC_BALANCER_API_URL=$NEXT_PUBLIC_BALANCER_API_URL \
+    NEXT_PUBLIC_WALLET_CONNECT_ID=$NEXT_PUBLIC_WALLET_CONNECT_ID
 
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/pnpm-lock.yaml ./
