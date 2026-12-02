@@ -6,10 +6,11 @@ RUN npm install -g pnpm
 
 COPY . .
 
-# Public build-time settings, inlined into the bundle by next build (values from
-# apps/frontend-v3/.env.template). .env files are kept out of the image by
-# .dockerignore; server-side keys come from the container's environment at run time.
-ARG NEXT_PUBLIC_APP_ENV=dev
+# Public build-time settings, inlined into the bundle by next build (API URL and
+# WalletConnect ID as in apps/frontend-v3/.env.template; APP_ENV=prod hides testnets
+# and dev-only tools). .env files are kept out of the image by .dockerignore;
+# server-side keys come from the container's environment at run time.
+ARG NEXT_PUBLIC_APP_ENV=prod
 ARG NEXT_PUBLIC_BALANCER_API_URL=https://api-v3.balancer.fi/graphql
 ARG NEXT_PUBLIC_WALLET_CONNECT_ID=1b6b722470b504a53cf011e1e629a9eb
 ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV \
@@ -34,7 +35,7 @@ WORKDIR /app
 RUN npm install -g pnpm
 
 ENV NODE_ENV=production
-ARG NEXT_PUBLIC_APP_ENV=dev
+ARG NEXT_PUBLIC_APP_ENV=prod
 ARG NEXT_PUBLIC_BALANCER_API_URL=https://api-v3.balancer.fi/graphql
 ARG NEXT_PUBLIC_WALLET_CONNECT_ID=1b6b722470b504a53cf011e1e629a9eb
 ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV \
