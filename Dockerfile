@@ -7,7 +7,8 @@ RUN npm install -g pnpm
 COPY . .
 
 RUN pnpm install --frozen-lockfile
-RUN pnpm run build
+# Only the app this image runs (see CMD); building beets-frontend-v3 too doubled the build time.
+RUN pnpm exec turbo build --filter frontend-v3
 
 
 # ---------- RUNNER ----------
