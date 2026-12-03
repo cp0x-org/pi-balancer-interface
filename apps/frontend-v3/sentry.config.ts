@@ -35,8 +35,6 @@ export const sentryOptions: SentryBuildOptions = {
   reactComponentAnnotation: { enabled: shouldEnableSourceMaps },
 }
 
-const productionSentryDSN =
-  'https://53df88eafd8f9a546b0e926b65553379@o574636.ingest.sentry.io/4506382607712256'
-const developmentSentryDSN =
-  'https://28291a3b50d248e06f917aa5a98b8fea@o574636.ingest.us.sentry.io/4506944362053632'
-export const sentryDSN = isProd ? productionSentryDSN : developmentSentryDSN
+// cp0x: no DSN, so Sentry sends no error reports anywhere (client, server or edge).
+// Upstream sends them to the Balancer Labs Sentry project.
+export const sentryDSN: string | undefined = undefined

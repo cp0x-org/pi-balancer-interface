@@ -5,6 +5,10 @@ import type { NextConfig } from 'next'
 /** @type {import('next').NextConfig} */
 const nextConfig: NextConfig = {
   serverExternalPackages: ['thread-stream', 'real-require', 'lokijs', 'encoding'],
+  // In the Docker production build, skip type-checking during `next build`.
+  // tsc over the monorepo is memory-heavy and OOMs the container; type safety is
+  // covered by local/CI `pnpm typecheck`. No effect on normal builds.
+  typescript: { ignoreBuildErrors: process.env.DOCKER_BUILD === 'true' },
   logging: {
     fetches: {
       fullUrl: true,

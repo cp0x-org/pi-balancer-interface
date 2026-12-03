@@ -10,6 +10,9 @@ const API_URL = 'https://slack.com/api'
 const SLACK_AUTH_TOKEN = process.env.SLACK_BOT_TOKEN
 
 export async function POST(request: NextRequest) {
+  // cp0x: without a bot token there is nothing to post; do not send the message to slack.com at all.
+  if (!SLACK_AUTH_TOKEN) return Response.json({})
+
   const payload = (await request.json()) as Params
 
   try {
