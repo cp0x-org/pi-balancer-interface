@@ -11,6 +11,12 @@ import { ThemeProvider } from '@bal/lib/services/chakra/ThemeProvider'
 import { BalancerLogoType } from '@bal/lib/components/imgs/BalancerLogoType'
 import { Footer } from '@repo/lib/shared/components/navs/Footer'
 
+// cp0x: render pages at request time, not during `next build`. Every page goes through
+// ApolloGlobalDataProvider, which queries the Balancer API, so prerendering made the image
+// build fail whenever that API is unreachable (Cloudflare 522). API responses are still
+// cached by their own `next.revalidate` settings, so this does not mean a query per request.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: `Balancer—DeFi Liquidity Pools`,
   description: `Explore liquidity pools on Balancer and earn passively in yield-bearing pools.`,
