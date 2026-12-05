@@ -5,12 +5,15 @@
  * application during the RSC render pass.
  */
 import { getApolloServerClient } from '@repo/lib/shared/services/api/apollo-server.client'
-import { GetProtocolStatsDocument } from '@repo/lib/shared/services/api/generated/graphql'
+import {
+  GetProtocolStatsDocument,
+  GetProtocolStatsQuery,
+} from '@repo/lib/shared/services/api/generated/graphql'
 import { TokensProvider } from '@repo/lib/modules/tokens/TokensProvider'
 import { FiatFxRatesProvider } from '../../hooks/FxRatesProvider'
 import { getFxRates } from '../../utils/currencies'
 import { mins } from '../../utils/time'
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, ReactNode } from 'react'
 import { getHooksMetadata } from '@repo/lib/modules/hooks/getHooksMetadata'
 import { HooksProvider } from '@repo/lib/modules/hooks/HooksProvider'
 import { getPoolTags } from '@repo/lib/modules/pool/tags/getPoolTags'
@@ -27,20 +30,46 @@ import { PoolMigrationsProvider } from '@repo/lib/modules/pool/migrations/PoolMi
 
 export const revalidate = 60
 
-export async function ApolloGlobalDataProvider({ children }: PropsWithChildren) {
+type Props = PropsWithChildren<{
+  /**
+   * cp0x: rendered instead of the app when the API cannot be reached. Without it a failed
+   * API call throws, as upstream does, and Next answers every request with a 500.
+   */
+  apiUnavailableFallback?: ReactNode
+}>
+
+type ProtocolStatsResult = { data: GetProtocolStatsQuery | undefined } | undefined
+
+async function getProtocolStats(
+  client: ReturnType<typeof getApolloServerClient>,
+  tolerateFailure: boolean
+): Promise<ProtocolStatsResult> {
+  try {
+    const { data } = await client.query({
+      query: GetProtocolStatsDocument,
+      variables: {
+        chains: PROJECT_CONFIG.networksForProtocolStats || PROJECT_CONFIG.supportedNetworks,
+      },
+      context: {
+        fetchOptions: {
+          next: { revalidate: mins(10).toSecs() },
+        },
+      },
+    })
+    return { data }
+  } catch (error) {
+    if (!tolerateFailure) throw error
+
+    console.error('Balancer API unreachable, rendering the fallback page instead:', error)
+    return undefined
+  }
+}
+
+export async function ApolloGlobalDataProvider({ children, apiUnavailableFallback }: Props) {
   const client = getApolloServerClient()
 
-  const { data: protocolData } = await client.query({
-    query: GetProtocolStatsDocument,
-    variables: {
-      chains: PROJECT_CONFIG.networksForProtocolStats || PROJECT_CONFIG.supportedNetworks,
-    },
-    context: {
-      fetchOptions: {
-        next: { revalidate: mins(10).toSecs() },
-      },
-    },
-  })
+  const protocolStats = await getProtocolStats(client, apiUnavailableFallback !== undefined)
+  if (!protocolStats) return apiUnavailableFallback
 
   const [
     exchangeRates,
@@ -66,7 +95,7 @@ export async function ApolloGlobalDataProvider({ children }: PropsWithChildren) 
         <PoolTagsProvider data={poolTags}>
           <HooksProvider data={hooksMetadata}>
             <FeeManagersProvider data={feeManagersMetadata}>
-              <ProtocolStatsProvider data={protocolData}>
+              <ProtocolStatsProvider data={protocolStats.data}>
                 <PoolsMetadataProvider
                   erc4626Metadata={erc4626Metadata}
                   poolsMetadata={poolsMetadata}

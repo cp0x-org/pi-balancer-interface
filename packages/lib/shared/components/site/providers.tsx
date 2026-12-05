@@ -8,12 +8,18 @@ import { WagmiConfigProvider } from '@repo/lib/modules/web3/WagmiConfigProvider'
 import { VebalLockDataProvider } from '@repo/lib/modules/vebal/VebalLockDataProvider'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
-export function Providers({ children }: { children: ReactNode }) {
+type Props = {
+  children: ReactNode
+  /** cp0x: shown instead of the app when the API cannot be reached (see ApolloGlobalDataProvider). */
+  apiUnavailableFallback?: ReactNode
+}
+
+export function Providers({ children, apiUnavailableFallback }: Props) {
   return (
     <WagmiConfigProvider>
       <Web3Provider>
         <ApolloClientProvider>
-          <ApolloGlobalDataProvider>
+          <ApolloGlobalDataProvider apiUnavailableFallback={apiUnavailableFallback}>
             <UserSettingsProvider>
               <VebalLockDataProvider>
                 <RecentTransactionsProvider>

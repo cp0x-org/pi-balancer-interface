@@ -10,6 +10,7 @@ import { NavBarContainer } from '@bal/lib/components/navs/NavBarContainer'
 import { ThemeProvider } from '@bal/lib/services/chakra/ThemeProvider'
 import { BalancerLogoType } from '@bal/lib/components/imgs/BalancerLogoType'
 import { Footer } from '@repo/lib/shared/components/navs/Footer'
+import { ApiUnavailablePage } from '@bal/lib/components/pages/ApiUnavailablePage'
 
 // cp0x: render pages at request time, not during `next build`. Every page goes through
 // ApolloGlobalDataProvider, which queries the Balancer API, so prerendering made the image
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
       >
         <NextTopLoader color="#7f6ae8" showSpinner={false} />
         <ThemeProvider>
-          <Providers>
+          <Providers apiUnavailableFallback={<ApiUnavailablePage />}>
             <NavBarContainer />
             {children}
             <Footer
