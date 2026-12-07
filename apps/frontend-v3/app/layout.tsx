@@ -19,8 +19,12 @@ import { ApiUnavailablePage } from '@bal/lib/components/pages/ApiUnavailablePage
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `Balancer—DeFi Liquidity Pools`,
-  description: `Explore liquidity pools on Balancer and earn passively in yield-bearing pools.`,
+  metadataBase: new URL('https://balancer.cp0x.com'),
+  title: `Permissionless Balancer Interface by cp0x`,
+  description: `Open-source, permissionless alternative frontend for Balancer liquidity pools and swaps hosted by cp0x at balancer.cp0x.com with no geo-restrictions.`,
+  alternates: {
+    canonical: 'https://balancer.cp0x.com/',
+  },
   icons: [
     { rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' },
     {
@@ -37,9 +41,10 @@ export const metadata: Metadata = {
     },
   ],
   openGraph: {
-    title: `Balancer—DeFi Liquidity Pools`,
-    description: `Explore liquidity pools on Balancer and earn passively in yield-bearing pools.`,
-    siteName: 'Balancer',
+    title: `Permissionless Balancer Interface by cp0x`,
+    description: `Open-source, permissionless alternative frontend for Balancer liquidity pools and swaps hosted by cp0x at balancer.cp0x.com with no geo-restrictions.`,
+    url: 'https://balancer.cp0x.com/',
+    siteName: 'Permissionless Interfaces by cp0x',
     type: 'website',
   },
 }
@@ -51,6 +56,20 @@ export default function RootLayout({ children }: PropsWithChildren) {
         className={satoshiFont.className}
         style={{ marginRight: '0px !important' }} // Required to prevent layout shift introduced by Rainbowkit
       >
+        <noscript>
+          <main style={{ maxWidth: 720, margin: '40px auto', padding: '0 16px', fontFamily: 'system-ui, sans-serif', lineHeight: 1.5 }}>
+            <h1>Permissionless Balancer Interface by cp0x</h1>
+            <p>
+              Open-source, permissionless alternative frontend for Balancer liquidity pools, swaps and
+              portfolio management hosted at <a href="https://balancer.cp0x.com/">balancer.cp0x.com</a>{' '}
+              with no geo-restrictions.
+            </p>
+            <p>
+              Part of <a href="https://pi.cp0x.com/">Permissionless Interfaces by cp0x</a>. Source code on{' '}
+              <a href="https://github.com/cp0x-org/pi-balancer-interface">GitHub</a>.
+            </p>
+          </main>
+        </noscript>
         <NextTopLoader color="#7f6ae8" showSpinner={false} />
         <ThemeProvider>
           <Providers apiUnavailableFallback={<ApiUnavailablePage />}>

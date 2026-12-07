@@ -1,0 +1,11 @@
+# Permissionless Balancer Interface by cp0x
+
+> Open-source, permissionless alternative frontend for Balancer liquidity pools, swaps and portfolio management hosted by cp0x with no geo-restrictions.
+
+## Links
+
+- [Live interface](https://balancer.cp0x.com/)
+- [Permissionless Interfaces catalog](https://pi.cp0x.com/)
+- [DeFi Restrictions Monitor](https://restricted.cp0x.com/)
+- [Source code](https://github.com/cp0x-org/pi-balancer-interface)
+- [cp0x](https://cp0x.com/)
